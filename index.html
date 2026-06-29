@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice Otomatis - PT Awall Corp In Sun</title>
+    <style>
+        /* Pengaturan Cetak A4 & Reset */
+        @page {
+            size: A4;
+            margin: 0;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            color: #333333;
+            background-color: #ffffff;
+            font-size: 13px;
+            line-height: 1.4;
+            position: relative;
+            min-height: 297mm;
+            padding-bottom: 90px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* Dekorasi Header Poligon Biru */
+        .header-banner {
+            background: linear-gradient(135deg, #120078 0%, #1a0dab 100%);
+            height: 40px;
+            width: 100%;
+            clip-path: polygon(0 0, 100% 0, 100% 60%, 0 100%);
+        }
+
+        .container {
+            padding: 30px 45px;
+        }
+
+        /* Layout Utama Atas */
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            margin-bottom: 25px;
+        }
+
+        .company-identity {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .company-identity h1 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #1a0dab;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+            line-height: 1.2;
+        }
+
+        .company-details {
+            font-size: 11px;
+            color: #555555;
+            line-height: 1.6;
+        }
+
+        .invoice-title-area {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            width: 40%;
+        }
+
+        .main-title {
+            font-size: 42px;
+            font-weight: 900;
+            color: #111111;
+            letter-spacing: 1px;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .client-section-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #111111;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        /* Input untuk Klien */
+        .client-input-area {
+            border: 1px dashed #ccc;
+            padding: 6px;
+            border-radius: 4px;
+            background-color: #fafafa;
+        }
+        .client-editable {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 11px;
+            color: #666666;
+            text-align: right;
+            resize: none;
+            outline: none;
+            line-height: 1.5;
+        }
+        .client-editable.company-name {
+            font-weight: bold;
+            color: #111111;
+            font-size: 12px;
+        }
+
+        /* Baris Informasi Meta Tagihan */
+        .meta-strip {
+            width: 100%;
+            border: 1.5px solid #1a0dab;
+            border-radius: 4px;
+            margin-bottom: 25px;
+            background-color: #fafafa;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .meta-box {
+            padding: 8px 12px;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+        }
+        .meta-box span {
+            font-weight: bold;
+            color: #1a0dab;
+            margin-right: 5px;
+            white-space: nowrap;
+        }
+        .meta-input {
+            width: 100%;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-family: inherit;
+            font-size: 12px;
+            color: #333333;
+            outline: none;
+            background-color: #ffffff;
+        }
+        .meta-input:focus {
+            border-color: #1a0dab;
+            background-color: #f0f4ff;
+        }
+
+        /* Tabel Transaksi */
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .items-table th {
+            background-color: #1a0dab;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            padding: 10px 12px;
+            text-transform: uppercase;
+        }
+
+        .items-table th.center, .items-table td.center { text-align: center; }
+        .items-table th.right, .items-table td.right { text-align: right; }
+        .items-table th.left, .items-table td.left { text-align: left; }
+
+        .items-table td {
+            padding: 8px 12px;
+            font-size: 12px;
+            border-bottom: 1px solid #eef2ff;
+        }
+
+        .items-table tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        /* Style Kolom Input */
+        .input-cell {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 12px;
+            color: #333333;
+            outline: none;
+            background-color: #ffffff;
+        }
+        .input-cell:focus {
+            border-color: #1a0dab;
+            background-color: #f0f4ff;
+        }
+        .input-cell.text-right { text-align: right; }
+        .input-cell.text-center { text-align: center; }
+
+        /* Bagian Total */
+        .summary-wrapper {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 30px;
+        }
+
+        .summary-table {
+            width: 35%;
+            border-collapse: collapse;
+        }
+
+        .summary-table td {
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .summary-table .label {
+            font-weight: bold;
+            color: #444444;
+            text-align: right;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #eef2ff;
+        }
+
+        .summary-table .value {
+            text-align: right;
+            background-color: #f8fafc;
+            border-bottom: 1px solid #eef2ff;
+        }
+
+        .summary-table .total-label {
+            background-color: #1a0dab;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .summary-table .total-value {
+            background-color: #1a0dab;
+            color: #ffffff;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        /* Bagian Blok Paling Bawah dekat Tepi */
+        .bottom-edge-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 10px;
+        }
+
+        /* S&K dan Materi Pembayaran */
+        .payment-info {
+            width: 55%;
+        }
+
+        .section-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #111111;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .terms-text {
+            font-size: 10.5px;
+            color: #555555;
+            margin-bottom: 10px;
+        }
+
+        .payment-details table {
+            width: 100%;
+        }
+
+        .payment-details td {
+            padding: 3px 0;
+            font-size: 11px;
+        }
+
+        .payment-details td.label {
+            width: 100px;
+            color: #555555;
+            vertical-align: middle;
+        }
+
+        .payment-details td.separator {
+            width: 10px;
+            vertical-align: middle;
+        }
+
+        /* Input Khusus Materi Pembayaran */
+        .payment-input {
+            width: 100%;
+            max-width: 250px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            padding: 4px 8px;
+            font-family: inherit;
+            font-size: 11px;
+            color: #111111;
+            outline: none;
+            background-color: #ffffff;
+        }
+        .payment-input:focus {
+            border-color: #1a0dab;
+            background-color: #f0f4ff;
+        }
+        .payment-input.bold {
+            font-weight: bold;
+        }
+
+        /* Area Tombol Aksi */
+        .control-area {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            padding-bottom: 5px;
+        }
+
+        .btn-action {
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            font-size: 11px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: opacity 0.2s;
+        }
+        
+        .btn-add { background-color: #16a34a; }
+        .btn-reset { background-color: #dc2626; }
+        .btn-print { background-color: #1a0dab; }
+        .btn-action:hover { opacity: 0.9; }
+
+        /* Sembunyikan tombol dan border saat cetak */
+        @media print {
+            .control-area { display: none; }
+            .input-cell, .meta-input, .payment-input {
+                border: none !important;
+                background-color: transparent !important;
+                padding: 0 !important;
+            }
+            .client-input-area {
+                border: none !important;
+                background-color: transparent !important;
+                padding: 0;
+            }
+            body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+
+        /* Banner Penutup */
+        .footer-banner {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #120078 0%, #1a0dab 100%);
+            padding: 20px 45px;
+            clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 100%);
+            box-sizing: border-box;
+        }
+
+        .footer-text {
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+            margin-top: 5px;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-banner"></div>
+
+    <div class="container">
+        <!-- Header Utama -->
+        <div class="invoice-header">
+            <div class="company-identity">
+                <h1>PT. AWALL CORP IN SUN</h1>
+                <div class="company-details">
+                    <div>📍 JL. KAMURANG 2 KASTURI - KUNINGAN - JAWAB BARAT</div>
+                    <div>✉️ awallcorpinsun@gmail.com</div>
+                    <div>🔗 https://bio.link/awallcorpinsun</div>
+                    <div>📞 0838-5332-1999</div>
+                </div>
+            </div>
+            
+            <div class="invoice-title-area">
+                <div class="main-title">INVOICE</div>
+                <div class="client-section-title">TAGIHAN KEPADA :</div>
+                <div class="client-input-area">
+                    <input type="text" id="client-name" class="client-editable company-name" placeholder="Nama Perusahaan Klien">
+                    <input type="text" id="client-address" class="client-editable" placeholder="Alamat Jalan Kantor">
+                    <input type="text" id="client-city" class="client-editable" placeholder="Kota, Provinsi, Kode Pos">
+                </div>
+            </div>
+        </div>
+
+        <!-- Jalur Informasi Meta Tagihan -->
+        <div class="meta-strip">
+            <div class="meta-box">
+                <span>TAGIHAN # :</span> 
+                <input type="text" id="inv-num-input" class="meta-input" placeholder="INV/2026/...">
+            </div>
+            <div class="meta-box">
+                <span>TANGGAL :</span> 
+                <input type="text" id="inv-date-input" class="meta-input" placeholder="DD/MM/YYYY">
+            </div>
+            <div class="meta-box">
+                <span>JATUH TEMPO :</span> 
+                <input type="text" id="due-date-input" class="meta-input" placeholder="DD/MM/YYYY">
+            </div>
+        </div>
+
+        <!-- Tabel Item -->
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th style="width: 5%;" class="center">No</th>
+                    <th style="width: 48%;" class="left">Deskripsi</th>
+                    <th style="width: 17%;" class="right">Harga Satuan (Rp)</th>
+                    <th style="width: 12%;" class="center">Satuan / Qty</th>
+                    <th style="width: 18%;" class="right">Total</th>
+                </tr>
+            </thead>
+            <tbody id="invoice-items">
+                <!-- Baris dibuat secara dinamis lewat JavaScript -->
+            </tbody>
+        </table>
+
+        <!-- Bagian Perhitungan Total -->
+        <div class="summary-wrapper">
+            <table class="summary-table">
+                <tr>
+                    <td class="label">SUB-TOTAL</td>
+                    <td class="value" id="sub-total">Rp 0</td>
+                </tr>
+                <tr>
+                    <td class="label">PAJAK (<input type="number" id="tax-percentage" value="0" style="width: 35px; text-align: center; border: 1px solid #ccc; border-radius: 3px;">%)</td>
+                    <td class="value" id="tax-amount">Rp 0</td>
+                </tr>
+                <tr>
+                    <td class="total-label">Total Tagihan</td>
+                    <td class="total-value" id="grand-total">Rp 0</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Bagian Blok Paling Bawah -->
+        <div class="bottom-edge-section">
+            <div class="payment-info">
+                <div class="section-title">Syarat dan Ketentuan</div>
+                <div class="terms-text">Mohon lakukan pembayaran sebelum tanggal jatuh tempo ke rekening di bawah ini.</div>
+                
+                <div class="section-title">Materi Pembayaran</div>
+                <div class="payment-details">
+                    <table>
+                        <tr>
+                            <td class="label">Bank</td>
+                            <td class="separator">:</td>
+                            <td><input type="text" id="payment-bank" class="payment-input bold" placeholder="Masukkan Nama Bank..."></td>
+                        </tr>
+                        <tr>
+                            <td class="label">Nama Rekening</td>
+                            <td class="separator">:</td>
+                            <td><input type="text" id="payment-name" class="payment-input bold" placeholder="Masukkan Nama Pemilik Rekening..."></td>
+                        </tr>
+                        <tr>
+                            <td class="label">Nomor Rekening</td>
+                            <td class="separator">:</td>
+                            <td><input type="text" id="payment-number" class="payment-input bold" placeholder="Masukkan Nomor Rekening..."></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="control-area">
+                <button class="btn-action btn-add" onclick="addNewRow()">Tambahkan Baris</button>
+                <button class="btn-action btn-reset" onclick="resetForm()">Reset</button>
+                <button class="btn-action btn-print" onclick="window.print()">Cetak PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-banner">
+        <div class="footer-text">TERIMA KASIH ATAS KERJASAMANYA</div>
+    </div>
+
+    <!-- LOGIKA KALKULASI & PENAMBAHAN BARIS DINAMIS -->
+    <script>
+        let currentRowsCount = 0;
+
+        function createRowElement(rowNumber) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td class="center" style="vertical-align: middle;">${rowNumber}</td>
+                <td class="left"><input type="text" class="input-cell desc-input" placeholder="Masukkan deskripsi layanan..."></td>
+                <td class="right"><input type="number" class="input-cell price-input text-right" placeholder="0" oninput="calculateInvoice()"></td>
+                <td class="center"><input type="number" class="input-cell unit-input text-center" placeholder="0" oninput="calculateInvoice()"></td>
+                <td class="right total-item-cell" style="vertical-align: middle; font-weight: bold; color: #444;">Rp 0</td>
+            `;
+            return tr;
+        }
+
+        function addNewRow() {
+            currentRowsCount++;
+            const tableBody = document.getElementById('invoice-items');
+            tableBody.appendChild(createRowElement(currentRowsCount));
+        }
+
+        function initInvoice() {
+            const tableBody = document.getElementById('invoice-items');
+            tableBody.innerHTML = '';
+            currentRowsCount = 0;
+
+            addNewRow();
+            
+            const hariIni = new Date();
+            const tempo = new Date();
+            tempo.setDate(hariIni.getDate() + 14);
+            const formatTgl = { day: '2-digit', month: '2-digit', year: 'numeric' };
+            
+            document.getElementById('inv-date-input').value = hariIni.toLocaleDateString('id-ID', formatTgl);
+            document.getElementById('due-date-input').value = tempo.toLocaleDateString('id-ID', formatTgl);
+            
+            const yyyy = hariIni.getFullYear();
+            const mm = String(hariIni.getMonth() + 1).padStart(2, '0');
+            const dd = String(hariIni.getDate()).padStart(2, '0');
+            document.getElementById('inv-num-input').value = `INV/${yyyy}/${mm}${dd}-001`;
+
+            // Default value untuk materi pembayaran (bisa diganti secara manual di browser)
+            document.getElementById('payment-bank').value = 'BNI';
+            document.getElementById('payment-name').value = 'Asep Awaludin';
+            document.getElementById('payment-number').value = '2019619856';
+        }
+
+        function calculateInvoice() {
+            const priceInputs = document.querySelectorAll('.price-input');
+            const unitInputs = document.querySelectorAll('.unit-input');
+            const totalCells = document.querySelectorAll('.total-item-cell');
+            let subTotal = 0;
+
+            priceInputs.forEach((input, index) => {
+                const harga = parseFloat(input.value) || 0;
+                const qty = parseFloat(unitInputs[index].value) || 0;
+                
+                const totalPerBaris = harga * qty;
+                subTotal += totalPerBaris;
+
+                totalCells[index].innerText = totalPerBaris > 0 ? `Rp ${totalPerBaris.toLocaleString('id-ID')}` : 'Rp 0';
+            });
+
+            const taxPercent = parseFloat(document.getElementById('tax-percentage').value) || 0;
+            const taxAmount = (taxPercent / 100) * subTotal;
+            const grandTotal = subTotal + taxAmount;
+
+            document.getElementById('sub-total').innerText = `Rp ${subTotal.toLocaleString('id-ID')}`;
+            document.getElementById('tax-amount').innerText = `Rp ${taxAmount.toLocaleString('id-ID')}`;
+            document.getElementById('grand-total').innerText = `Rp ${grandTotal.toLocaleString('id-ID')}`;
+        }
+
+        function resetForm() {
+            document.getElementById('client-name').value = '';
+            document.getElementById('client-address').value = '';
+            document.getElementById('client-city').value = '';
+            document.getElementById('tax-percentage').value = '0';
+            
+            initInvoice();
+            calculateInvoice();
+        }
+
+        document.getElementById('tax-percentage').addEventListener('input', calculateInvoice);
+        window.addEventListener('DOMContentLoaded', initInvoice);
+    </script>
+</body>
+</html>
